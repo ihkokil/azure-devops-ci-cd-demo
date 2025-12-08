@@ -1,0 +1,44 @@
+trigger:
+- main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  imageName: 'azure-devops-ci-cd-demo'
+  dockerRegistryServiceConnection: 'acr-connection' # Placeholder for ACR connection
+  imageRepository: 'demo-app'
+  containerRegistry: 'mydemoregistry.azurecr.io'
+  dockerfilePath: '$(Build.SourcesDirectory)/Dockerfile'
+  tag: '$(Build.BuildId)'
+
+stages:
+- stage: Build
+  displayName: Build and Test Stage
+  jobs:
+  - job: Build
+    displayName: Build and Test
+    steps:
+    - task: NodeTool@0
+      inputs:
+        versionSpec: '18.x'
+      displayName: 'Install Node.js'
+
+    - script: |
+        npm install
+      displayName: 'npm install'
+
+    - script: |
+        npm test
+      displayName: 'npm test'
+
+    - task: Docker@2
+      displayName: 'Build and push image to ACR'
+      inputs:
+        command: buildAndPush
+        repository: $(imageRepository)
+        dockerfile: $(dockerfilePath)
+        containerRegistry: $(dockerRegistryServiceConnection)
+        tags: |
+          $(tag)
+          latest

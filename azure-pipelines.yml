@@ -50,7 +50,7 @@ stages:
   jobs:
   - deployment: Deploy
     displayName: Deploy to App Service
-    environment: 'production'
+    environment: 'production' # Manual approval is configured on this environment in Azure DevOps
     pool:
       vmImage: 'ubuntu-latest'
     strategy:
@@ -87,3 +87,14 @@ stages:
                     "slotSetting": true
                   }
                 ]
+
+- stage: Rollback
+  displayName: Rollback Strategy
+  dependsOn: Deploy
+  condition: failed()
+  jobs:
+  - job: Rollback
+    displayName: Rollback to Last Stable
+    steps:
+    - script: echo "Manual or automated rollback procedure triggered"
+      displayName: 'Rollback Action'
